@@ -1,4 +1,4 @@
-const CACHE_NAME = 'pixelcontrol-v1';
+const CACHE_NAME = 'pixelcontrol-v2';
 const ASSETS = [
   './',
   './index.html',
