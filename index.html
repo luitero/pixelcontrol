@@ -750,6 +750,9 @@
         <span>Píxeles totales:</span>
         <strong id="totalPixelsLabel">0</strong>
       </div>
+      <button class="icon-btn" id="btnSync" title="Sincronizar con GitHub" aria-label="Sincronizar con GitHub">
+        <svg viewBox="0 0 24 24"><path d="M19.35 10.04A7.49 7.49 0 0012 4C9.11 4 6.6 5.64 5.35 8.04A5.994 5.994 0 000 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96zM19 18H6c-2.21 0-4-1.79-4-4s1.79-4 4-4h.71C7.37 7.69 9.48 6 12 6c3.04 0 5.5 2.46 5.5 5.5v.5H19c1.66 0 3 1.34 3 3s-1.34 3-3 3z"/></svg>
+      </button>
       <button class="icon-btn" id="btnNotif" title="Notificaciones" aria-label="Notificaciones">
         <svg viewBox="0 0 24 24"><path d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.89 2 2 2zm6-6v-5c0-3.07-1.64-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.63 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z"/></svg>
       </button>
@@ -971,6 +974,45 @@
     </div>
   </div>
 
+  <!-- MODAL: GITHUB CLOUD SYNC -->
+  <div class="modal-backdrop" id="syncModal">
+    <div class="modal">
+      <div class="modal-header">Sincronización (iPhone ↔ Samsung)</div>
+      <div class="modal-body">
+        <div class="muted" style="font-size:12.5px; line-height:1.4;">
+          Pega tu <strong>Token de GitHub</strong> (con permiso <em>gist</em>) en ambos móviles. Tus datos se guardan en un archivo <strong>secreto y privado</strong> de tu cuenta de GitHub y se alinean solos al abrir o editar.
+        </div>
+
+        <div style="display:flex; align-items:center; justify-content:space-between; background:var(--surface); padding:10px 12px; border-radius:10px; border:1px solid var(--outline-variant);">
+          <div>
+            <div style="font-size:13.5px; font-weight:700;">Estado de sincronización</div>
+            <div class="muted" id="syncStatusText">Sin configurar</div>
+          </div>
+          <button type="button" class="btn btn-primary" id="btnSyncNow" style="padding:7px 12px; font-size:12.5px;">Sincronizar</button>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label">Token personal de GitHub (privado)</label>
+          <input type="password" id="ghTokenInput" class="input" placeholder="ghp_..." autocomplete="off" />
+          <span class="muted">En GitHub: Settings → Developer settings → Tokens (classic) → permiso "gist".</span>
+        </div>
+
+        <div style="display:flex; gap:8px;">
+          <button type="button" class="btn" id="btnForcePush" style="border:1px solid var(--outline-variant); flex:1; font-size:12px; padding:8px 6px;">
+            ☁️ Subir este móvil
+          </button>
+          <button type="button" class="btn" id="btnForcePull" style="border:1px solid var(--outline-variant); flex:1; font-size:12px; padding:8px 6px;">
+            ⬇️ Bajar de la nube
+          </button>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn" onclick="closeModal('syncModal')">Cerrar</button>
+        <button type="button" class="btn btn-primary" id="btnSaveSync">Guardar y sincronizar</button>
+      </div>
+    </div>
+  </div>
+
   <!-- MODAL: NOTIFICATIONS (ONESIGNAL) -->
   <div class="modal-backdrop" id="notifModal">
     <div class="modal">
@@ -1042,10 +1084,18 @@
       }
     }
 
-    function saveAll() {
+    const KEY_LOCAL_UPDATED = 'pixelcontrol_local_updated';
+    let localUpdated = Number(localStorage.getItem(KEY_LOCAL_UPDATED) || '0');
+
+    function saveAll(skipCloudPush = false) {
       localStorage.setItem(KEY_ACCOUNTS, JSON.stringify(accounts));
       localStorage.setItem(KEY_ZONES, JSON.stringify(zones));
       localStorage.setItem(KEY_ENEMIES, JSON.stringify(enemies));
+      if (!skipCloudPush) {
+        localUpdated = Date.now();
+        localStorage.setItem(KEY_LOCAL_UPDATED, String(localUpdated));
+        if (typeof scheduleCloudPush === 'function') scheduleCloudPush();
+      }
     }
 
     function generateUUID() {
@@ -2039,6 +2089,243 @@
         }
       } catch {
         showToast('Error de conexión con OneSignal');
+      }
+    });
+
+    // ==========================================
+    // GITHUB SECRET GIST CLOUD SYNC
+    // ==========================================
+    const KEY_GH_TOKEN = 'pixelcontrol_gh_token';
+    const KEY_GH_GIST_ID = 'pixelcontrol_gh_gist_id';
+    const GIST_FILENAME = 'pixelcontrol_sync.json';
+
+    let syncTimer = null;
+    let isSyncing = false;
+    let lastSyncMsg = '';
+
+    function getGhToken() {
+      return (localStorage.getItem(KEY_GH_TOKEN) || '').trim();
+    }
+
+    function updateSyncStatusUI(msg, isErr = false) {
+      if (msg) lastSyncMsg = msg;
+      const el = document.getElementById('syncStatusText');
+      if (!el) return;
+      const token = getGhToken();
+      if (!token) {
+        el.textContent = 'Sin configurar';
+        el.style.color = 'var(--on-surface-variant)';
+        return;
+      }
+      el.textContent = lastSyncMsg || 'Conectado ✓';
+      el.style.color = isErr ? 'var(--error)' : 'var(--green)';
+    }
+
+    function hasLocalData() {
+      return accounts.length > 0 || zones.length > 0 || enemies.length > 0;
+    }
+
+    async function findOrCreateGistId(token) {
+      let gistId = localStorage.getItem(KEY_GH_GIST_ID);
+      if (gistId) return gistId;
+
+      const res = await fetch('https://api.github.com/gists?per_page=100', {
+        headers: {
+          'Authorization': `token ${token}`,
+          'Accept': 'application/vnd.github+json'
+        },
+        cache: 'no-store'
+      });
+      if (!res.ok) throw new Error('Token inválido o sin permiso gist');
+      const list = await res.json();
+      const found = list.find(g => g.files && g.files[GIST_FILENAME]);
+      if (found) {
+        localStorage.setItem(KEY_GH_GIST_ID, found.id);
+        return found.id;
+      }
+      return null;
+    }
+
+    async function pushToGitHub(silent = true) {
+      const token = getGhToken();
+      if (!token || isSyncing) return false;
+      isSyncing = true;
+      updateSyncStatusUI('Subiendo cambios...', false);
+      try {
+        let gistId = await findOrCreateGistId(token);
+        const now = localUpdated || Date.now();
+        localUpdated = now;
+        localStorage.setItem(KEY_LOCAL_UPDATED, String(localUpdated));
+
+        const payload = JSON.stringify({
+          updatedAt: now,
+          accounts,
+          zones,
+          enemies
+        });
+
+        const url = gistId
+          ? `https://api.github.com/gists/${gistId}`
+          : 'https://api.github.com/gists';
+        const method = gistId ? 'PATCH' : 'POST';
+        const body = gistId
+          ? { files: { [GIST_FILENAME]: { content: payload } } }
+          : {
+              description: 'PixelControl Private Sync Data',
+              public: false,
+              files: { [GIST_FILENAME]: { content: payload } }
+            };
+
+        const res = await fetch(url, {
+          method,
+          headers: {
+            'Authorization': `token ${token}`,
+            'Accept': 'application/vnd.github+json',
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify(body)
+        });
+        if (!res.ok) throw new Error('Error al guardar en GitHub');
+        const data = await res.json();
+        if (data && data.id) {
+          localStorage.setItem(KEY_GH_GIST_ID, data.id);
+        }
+        const hora = new Date().toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' });
+        updateSyncStatusUI(`Sincronizado (${hora}) ✓`, false);
+        if (!silent) showToast('Datos subidos a GitHub ✓');
+        return true;
+      } catch (e) {
+        updateSyncStatusUI(e.message || 'Error de conexión', true);
+        if (!silent) showToast(e.message || 'Error al sincronizar');
+        return false;
+      } finally {
+        isSyncing = false;
+      }
+    }
+
+    async function syncWithGitHub(silent = true, forcePull = false) {
+      const token = getGhToken();
+      if (!token || isSyncing) return;
+      isSyncing = true;
+      updateSyncStatusUI('Comprobando nube...', false);
+      try {
+        const gistId = await findOrCreateGistId(token);
+        if (!gistId) {
+          isSyncing = false;
+          if (hasLocalData()) {
+            await pushToGitHub(silent);
+          } else {
+            updateSyncStatusUI('Conectado (sin datos aún)', false);
+            if (!silent) showToast('Conectado. Aún no hay datos en la nube.');
+          }
+          return;
+        }
+
+        const res = await fetch(`https://api.github.com/gists/${gistId}`, {
+          headers: {
+            'Authorization': `token ${token}`,
+            'Accept': 'application/vnd.github+json'
+          },
+          cache: 'no-store'
+        });
+        if (!res.ok) throw new Error('Error al leer de GitHub');
+        const gist = await res.json();
+        const fileObj = gist.files && gist.files[GIST_FILENAME];
+        if (!fileObj || !fileObj.content) {
+          isSyncing = false;
+          if (hasLocalData()) await pushToGitHub(silent);
+          return;
+        }
+
+        const remote = JSON.parse(fileObj.content);
+        const remoteUpdated = Number(remote.updatedAt || 0);
+        const remoteHasData = (remote.accounts?.length || 0) > 0 || (remote.zones?.length || 0) > 0 || (remote.enemies?.length || 0) > 0;
+
+        if (forcePull || (remoteHasData && !hasLocalData()) || remoteUpdated > localUpdated) {
+          if (Array.isArray(remote.accounts)) accounts = remote.accounts;
+          if (Array.isArray(remote.zones)) zones = remote.zones;
+          if (Array.isArray(remote.enemies)) enemies = remote.enemies;
+          localUpdated = remoteUpdated || Date.now();
+          localStorage.setItem(KEY_LOCAL_UPDATED, String(localUpdated));
+          saveAll(true);
+          render();
+          if (typeof rescheduleAllAccounts === 'function' && getSubscriptionId()) {
+            rescheduleAllAccounts();
+          }
+          const hora = new Date().toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' });
+          updateSyncStatusUI(`Actualizado (${hora}) ✓`, false);
+          if (!silent) showToast('¡Datos sincronizados desde la nube!');
+        } else if (localUpdated > remoteUpdated && hasLocalData()) {
+          isSyncing = false;
+          await pushToGitHub(silent);
+          return;
+        } else {
+          const hora = new Date().toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' });
+          updateSyncStatusUI(`Al día (${hora}) ✓`, false);
+          if (!silent) showToast('Tus datos ya están al día ✓');
+        }
+      } catch (e) {
+        updateSyncStatusUI(e.message || 'Error de sincronización', true);
+        if (!silent) showToast(e.message || 'Error al sincronizar');
+      } finally {
+        isSyncing = false;
+      }
+    }
+
+    function scheduleCloudPush() {
+      if (!getGhToken()) return;
+      clearTimeout(syncTimer);
+      syncTimer = setTimeout(() => {
+        pushToGitHub(true);
+      }, 900);
+    }
+
+    document.getElementById('btnSync').addEventListener('click', () => {
+      document.getElementById('ghTokenInput').value = getGhToken();
+      updateSyncStatusUI();
+      openModal('syncModal');
+    });
+
+    document.getElementById('btnSaveSync').addEventListener('click', async () => {
+      const val = document.getElementById('ghTokenInput').value.trim();
+      const oldVal = getGhToken();
+      localStorage.setItem(KEY_GH_TOKEN, val);
+      if (val !== oldVal) localStorage.removeItem(KEY_GH_GIST_ID);
+      if (!val) {
+        updateSyncStatusUI('Sin configurar', false);
+        showToast('Sincronización desactivada');
+        return;
+      }
+      await syncWithGitHub(false, false);
+    });
+
+    document.getElementById('btnSyncNow').addEventListener('click', async () => {
+      const val = document.getElementById('ghTokenInput').value.trim();
+      if (val) localStorage.setItem(KEY_GH_TOKEN, val);
+      await syncWithGitHub(false, false);
+    });
+
+    document.getElementById('btnForcePush').addEventListener('click', async () => {
+      const val = document.getElementById('ghTokenInput').value.trim();
+      if (val) localStorage.setItem(KEY_GH_TOKEN, val);
+      localUpdated = Date.now();
+      localStorage.setItem(KEY_LOCAL_UPDATED, String(localUpdated));
+      await pushToGitHub(false);
+    });
+
+    document.getElementById('btnForcePull').addEventListener('click', async () => {
+      const val = document.getElementById('ghTokenInput').value.trim();
+      if (val) localStorage.setItem(KEY_GH_TOKEN, val);
+      await syncWithGitHub(false, true);
+    });
+
+    // Auto-sync on startup and whenever returning to the app
+    if (getGhToken()) {
+      syncWithGitHub(true, false);
+    }
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible' && getGhToken()) {
+        syncWithGitHub(true, false);
       }
     });
   </script>
