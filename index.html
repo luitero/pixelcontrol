@@ -1836,7 +1836,7 @@
       try {
         await OneSignal.init({
           appId: ONESIGNAL_APP_ID,
-          serviceWorkerPath: '/pixelcontrol/OneSignalSDKWorker.js',
+          serviceWorkerPath: 'pixelcontrol/OneSignalSDKWorker.js',
           serviceWorkerParam: { scope: '/pixelcontrol/' }
         });
         oneSignalReady = true;
@@ -1880,7 +1880,7 @@
       if (!statusEl) return;
 
       if (oneSignalInitError) {
-        statusEl.textContent = 'Error: ' + oneSignalInitError.slice(0, 45);
+        statusEl.textContent = 'Error: ' + oneSignalInitError;
         statusEl.style.color = 'var(--error)';
         btnEl.textContent = 'Reintentar';
         return;
