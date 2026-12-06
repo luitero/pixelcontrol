@@ -1799,11 +1799,15 @@
       });
     });
 
-    // Register Service Worker
+    // Unregister legacy sw.js so OneSignalSDKWorker.js has exclusive control of /pixelcontrol/
     if ('serviceWorker' in navigator) {
-      window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js').catch(() => {});
-      });
+      navigator.serviceWorker.getRegistrations().then((regs) => {
+        regs.forEach((reg) => {
+          if (reg.active && reg.active.scriptURL && reg.active.scriptURL.endsWith('/sw.js')) {
+            reg.unregister();
+          }
+        });
+      }).catch(() => {});
     }
 
     // Live 1-second ticker (only re-renders list when on Accounts tab, always updates header total)
@@ -1826,6 +1830,7 @@
     let notifMap = loadJSON(KEY_NOTIF_MAP, {});
     let oneSignalReady = false;
 
+    let oneSignalInitError = '';
     window.OneSignalDeferred = window.OneSignalDeferred || [];
     OneSignalDeferred.push(async function(OneSignal) {
       try {
@@ -1835,9 +1840,19 @@
           serviceWorkerParam: { scope: '/pixelcontrol/' }
         });
         oneSignalReady = true;
+        if (OneSignal.User && OneSignal.User.PushSubscription) {
+          OneSignal.User.PushSubscription.addEventListener('change', () => {
+            updateNotifStatusUI();
+            if (getSubscriptionId()) {
+              rescheduleAllAccounts();
+            }
+          });
+        }
         updateNotifStatusUI();
       } catch (e) {
+        oneSignalInitError = e?.message || String(e);
         console.warn('OneSignal init error:', e);
+        updateNotifStatusUI();
       }
     });
 
@@ -1864,6 +1879,12 @@
       const btnEl = document.getElementById('btnEnablePush');
       if (!statusEl) return;
 
+      if (oneSignalInitError) {
+        statusEl.textContent = 'Error: ' + oneSignalInitError.slice(0, 45);
+        statusEl.style.color = 'var(--error)';
+        btnEl.textContent = 'Reintentar';
+        return;
+      }
       const subId = getSubscriptionId();
       const perm = window.OneSignal?.Notifications?.permission;
       if (perm && subId) {
@@ -1949,11 +1970,14 @@
 
     document.getElementById('btnEnablePush').addEventListener('click', async () => {
       if (!window.OneSignal) {
-        showToast('Cargando OneSignal... intenta de nuevo en 2s');
+        showToast('Cargando OneSignal... espera 2s y reintenta');
         return;
       }
+      showToast('Conectando con OneSignal...');
       try {
-        await window.OneSignal.Notifications.requestPermission();
+        if (!window.OneSignal.Notifications.permission) {
+          await window.OneSignal.Notifications.requestPermission();
+        }
         if (window.OneSignal.User?.PushSubscription?.optIn) {
           await window.OneSignal.User.PushSubscription.optIn();
         }
@@ -1962,10 +1986,12 @@
           if (getSubscriptionId()) {
             showToast('¡Notificaciones activadas!');
             rescheduleAllAccounts();
+          } else {
+            showToast('Cierra la app del todo y ábrela de nuevo');
           }
-        }, 1200);
+        }, 1500);
       } catch (e) {
-        showToast('Abre la app desde el icono de inicio en iPhone');
+        showToast('Error: ' + (e?.message || 'Abre desde el icono de inicio'));
       }
     });
 
