@@ -526,3 +526,2000 @@
       overflow-y: auto;
       -webkit-overflow-scrolling: touch;
       display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .modal-footer {
+      padding: 10px 16px 14px 16px;
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      border-top: 1px solid rgba(128,128,128,0.12);
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .field-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--on-surface-variant);
+    }
+
+    .input, textarea.input {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--outline-variant);
+      background: var(--surface);
+      color: var(--on-surface);
+      font-size: 15px;
+      font-family: inherit;
+      outline: none;
+    }
+
+    .input:focus {
+      border-color: var(--primary);
+    }
+
+    .stepper-row {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .stepper-row .input {
+      flex: 1;
+      text-align: center;
+      font-weight: 700;
+    }
+
+    .step-btn {
+      width: 42px;
+      height: 42px;
+      border-radius: 10px;
+      border: 1px solid var(--outline-variant);
+      background: var(--surface-variant);
+      color: var(--on-surface);
+      font-size: 20px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .chips-row {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 4px;
+    }
+
+    .chips-row.seven {
+      grid-template-columns: repeat(7, 1fr);
+    }
+
+    .chip {
+      border: 1px solid var(--outline-variant);
+      background: var(--surface);
+      color: var(--on-surface);
+      border-radius: 8px;
+      padding: 6px 2px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: center;
+    }
+
+    .chip:active {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+
+    .btn {
+      border: none;
+      background: transparent;
+      color: var(--primary);
+      font-size: 14px;
+      font-weight: 700;
+      padding: 9px 14px;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+
+    .btn:active {
+      background: rgba(128,128,128,0.15);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: var(--on-primary);
+    }
+
+    .btn-danger-outline {
+      width: 100%;
+      border: 1px solid var(--error);
+      color: var(--error);
+      background: transparent;
+      padding: 10px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      cursor: pointer;
+      margin-top: 4px;
+    }
+
+    .btn-danger-text {
+      color: var(--error);
+    }
+
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 14px;
+      cursor: pointer;
+    }
+
+    .checkbox-row input {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--primary);
+    }
+
+    .menu-list {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .menu-item {
+      width: 100%;
+      text-align: left;
+      background: var(--surface);
+      border: 1px solid rgba(128,128,128,0.15);
+      color: var(--on-surface);
+      padding: 11px 12px;
+      border-radius: 10px;
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+    }
+
+    .menu-item.assigned {
+      border-color: var(--primary);
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      font-weight: 700;
+    }
+
+    .error-msg {
+      color: var(--error);
+      font-size: 12.5px;
+      display: none;
+    }
+
+    .error-msg.show {
+      display: block;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(env(safe-area-inset-bottom, 0px) + 74px);
+      transform: translateX(-50%) translateY(20px);
+      background: #322f35;
+      color: #f5eff7;
+      padding: 10px 18px;
+      border-radius: 24px;
+      font-size: 13px;
+      font-weight: 500;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s ease;
+      z-index: 200;
+      white-space: nowrap;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+  <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
+</head>
+<body>
+
+  <!-- TOP BAR -->
+  <header class="topbar">
+    <div class="topbar-title">PixelControl</div>
+    <div class="topbar-right">
+      <div class="total-pill">
+        <span>Píxeles totales:</span>
+        <strong id="totalPixelsLabel">0</strong>
+      </div>
+      <button class="icon-btn" id="btnSync" title="Sincronizar con GitHub" aria-label="Sincronizar con GitHub">
+        <svg viewBox="0 0 24 24"><path d="M19.35 10.04A7.49 7.49 0 0012 4C9.11 4 6.6 5.64 5.35 8.04A5.994 5.994 0 000 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96zM19 18H6c-2.21 0-4-1.79-4-4s1.79-4 4-4h.71C7.37 7.69 9.48 6 12 6c3.04 0 5.5 2.46 5.5 5.5v.5H19c1.66 0 3 1.34 3 3s-1.34 3-3 3z"/></svg>
+      </button>
+      <button class="icon-btn" id="btnNotif" title="Notificaciones" aria-label="Notificaciones">
+        <svg viewBox="0 0 24 24"><path d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.89 2 2 2zm6-6v-5c0-3.07-1.64-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.63 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z"/></svg>
+      </button>
+      <button class="icon-btn" id="btnExport" title="Exportar copia" aria-label="Exportar copia">
+        <svg viewBox="0 0 24 24"><path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81 1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9c-1.66 0-3 1.34-3 3s1.34 3 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.16c-.05.21-.08.43-.08.65 0 1.61 1.31 2.92 2.92 2.92s2.92-1.31 2.92-2.92-1.31-2.92-2.92-2.92z"/></svg>
+      </button>
+      <button class="icon-btn" id="btnImport" title="Importar copia" aria-label="Importar copia">
+        <svg viewBox="0 0 24 24"><path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- MAIN CONTENT -->
+  <main class="main-content" id="mainContent"></main>
+
+  <!-- FAB -->
+  <button class="fab" id="fabBtn" aria-label="Añadir">
+    <svg viewBox="0 0 24 24"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg>
+  </button>
+
+  <!-- BOTTOM NAV -->
+  <nav class="bottom-nav">
+    <button class="nav-item active" data-tab="0">
+      <svg viewBox="0 0 24 24"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>
+      <span>Cuentas</span>
+    </button>
+    <button class="nav-item" data-tab="1">
+      <svg viewBox="0 0 24 24"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg>
+      <span>Zonas</span>
+    </button>
+    <button class="nav-item" data-tab="2">
+      <svg viewBox="0 0 24 24"><path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4z"/></svg>
+      <span>Enemigos</span>
+    </button>
+  </nav>
+
+  <!-- MODAL: ACCOUNT ADD/EDIT -->
+  <div class="modal-backdrop" id="accountModal">
+    <div class="modal">
+      <div class="modal-header" id="accModalTitle">Añadir nueva cuenta</div>
+      <div class="modal-body">
+        <div class="field-group">
+          <label class="field-label">Nombre de la cuenta</label>
+          <input type="text" id="accName" class="input" placeholder="Ej. Cuenta Principal" />
+        </div>
+
+        <div class="field-group">
+          <label class="field-label">Límite máximo (maxPixels)</label>
+          <div class="stepper-row">
+            <button type="button" class="step-btn" onclick="stepInput('accMax', -1, 1)">−</button>
+            <input type="number" inputmode="numeric" id="accMax" class="input" value="1000" min="1" />
+            <button type="button" class="step-btn" onclick="stepInput('accMax', 1, 1)">+</button>
+          </div>
+          <span class="muted">Añadir ganancia al límite:</span>
+          <div class="chips-row">
+            <button type="button" class="chip" onclick="stepInput('accMax', 5, 1)">+5</button>
+            <button type="button" class="chip" onclick="stepInput('accMax', 10, 1)">+10</button>
+            <button type="button" class="chip" onclick="stepInput('accMax', 25, 1)">+25</button>
+            <button type="button" class="chip" onclick="stepInput('accMax', 50, 1)">+50</button>
+            <button type="button" class="chip" onclick="stepInput('accMax', 99, 1)">+99</button>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label">Píxeles actuales (basePixels)</label>
+          <div class="stepper-row">
+            <button type="button" class="step-btn" onclick="stepInput('accCurrent', -1, 0)">−</button>
+            <input type="number" inputmode="numeric" id="accCurrent" class="input" value="0" min="0" />
+            <button type="button" class="step-btn" onclick="stepInput('accCurrent', 1, 0)">+</button>
+          </div>
+          <span class="muted">Restar píxeles al pintar / Vaciar:</span>
+          <div class="chips-row seven">
+            <button type="button" class="chip" onclick="setInputVal('accCurrent', 0)">0</button>
+            <button type="button" class="chip" onclick="stepInput('accCurrent', -5, 0)">-5</button>
+            <button type="button" class="chip" onclick="stepInput('accCurrent', -10, 0)">-10</button>
+            <button type="button" class="chip" onclick="stepInput('accCurrent', -25, 0)">-25</button>
+            <button type="button" class="chip" onclick="stepInput('accCurrent', -50, 0)">-50</button>
+            <button type="button" class="chip" onclick="stepInput('accCurrent', -100, 0)">-100</button>
+            <button type="button" class="chip" onclick="stepInput('accCurrent', -200, 0)">-200</button>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label">Navegador / Dispositivo (opcional)</label>
+          <input type="text" id="accPlatform" class="input" placeholder="ej. Opera Samsung, Brave Legion Go" />
+        </div>
+
+        <div class="field-group">
+          <label class="field-label">Correo electrónico (opcional)</label>
+          <input type="email" id="accEmail" class="input" placeholder="ej. cuenta@correo.com" />
+        </div>
+
+        <div class="error-msg" id="accError">Introduce valores numéricos válidos mayores a 0.</div>
+
+        <button type="button" class="btn-danger-outline" id="btnDeleteAcc" style="display:none;">
+          🗑 Eliminar esta cuenta
+        </button>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn" onclick="closeModal('accountModal')">Cancelar</button>
+        <button type="button" class="btn btn-primary" id="btnSaveAcc">Guardar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: ZONE MENU (ASSIGN ACCOUNTS / EDIT) -->
+  <div class="modal-backdrop" id="zoneMenuModal">
+    <div class="modal">
+      <div class="modal-header" id="zoneMenuTitle">Zona</div>
+      <div class="modal-body">
+        <button type="button" class="menu-item" id="btnZoneMenuEdit" style="font-weight:700; color:var(--primary);">
+          <span>✏️ Editar nombre / Eliminar zona</span>
+        </button>
+        <div class="field-label" style="margin-top:6px;">Asignar / Quitar cuentas:</div>
+        <div class="menu-list" id="zoneMenuAccounts"></div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-primary" onclick="closeModal('zoneMenuModal')">Listo</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: ZONE ADD/EDIT -->
+  <div class="modal-backdrop" id="zoneModal">
+    <div class="modal">
+      <div class="modal-header" id="zoneModalTitle">Añadir nueva zona</div>
+      <div class="modal-body">
+        <div class="field-group">
+          <label class="field-label">Nombre de la zona (ej. Valencia #1)</label>
+          <input type="text" id="zoneName" class="input" placeholder="Valencia #1" />
+        </div>
+        <button type="button" class="btn-danger-outline" id="btnDeleteZone" style="display:none;">
+          🗑 Eliminar esta zona
+        </button>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn" onclick="closeModal('zoneModal')">Cancelar</button>
+        <button type="button" class="btn btn-primary" id="btnSaveZone">Guardar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: ENEMY ADD/EDIT -->
+  <div class="modal-backdrop" id="enemyModal">
+    <div class="modal">
+      <div class="modal-header" id="enemyModalTitle">Registrar nuevo rival</div>
+      <div class="modal-body">
+        <div class="field-group">
+          <label class="field-label">Nombre de usuario del rival</label>
+          <input type="text" id="enemyUsername" class="input" />
+        </div>
+        <div class="field-group">
+          <label class="field-label">Zonas donde pinta (ej. Valencia #1, Castellón #2)</label>
+          <input type="text" id="enemyZones" class="input" />
+        </div>
+        <label class="checkbox-row">
+          <input type="checkbox" id="enemyIsMulti" />
+          <span>Usa multicuentas</span>
+        </label>
+        <div class="field-group" id="enemyMultiGroup" style="display:none;">
+          <label class="field-label">Info / IDs de sus otras cuentas</label>
+          <input type="text" id="enemyMultiInfo" class="input" />
+        </div>
+        <div class="field-group">
+          <label class="field-label">Notas y observaciones libres</label>
+          <textarea id="enemyNotes" class="input" rows="3"></textarea>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn" onclick="closeModal('enemyModal')">Cancelar</button>
+        <button type="button" class="btn btn-primary" id="btnSaveEnemy">Guardar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: IMPORT BACKUP -->
+  <div class="modal-backdrop" id="importModal">
+    <div class="modal">
+      <div class="modal-header">Importar datos</div>
+      <div class="modal-body">
+        <div class="muted" style="font-size:13px;">Pega aquí el texto JSON de tu copia de seguridad de PixelControl (Android o Web):</div>
+        <textarea id="importJsonText" class="input" rows="7" placeholder='{"accounts": [...], "zones": [...], "enemies": [...]}'></textarea>
+        <div class="error-msg" id="importError">El formato del JSON no es válido o está corrupto.</div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn" onclick="closeModal('importModal')">Cancelar</button>
+        <button type="button" class="btn btn-primary" id="btnConfirmImport">Importar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: EXPORT BACKUP -->
+  <div class="modal-backdrop" id="exportModal">
+    <div class="modal">
+      <div class="modal-header">Exportar copia de seguridad</div>
+      <div class="modal-body">
+        <div class="muted" style="font-size:13px;">Copia este texto o compártelo para guardar tus cuentas, zonas y rivales:</div>
+        <textarea id="exportJsonText" class="input" rows="7" readonly></textarea>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn" onclick="closeModal('exportModal')">Cerrar</button>
+        <button type="button" class="btn" id="btnCopyExport">Copiar</button>
+        <button type="button" class="btn btn-primary" id="btnShareExport">Compartir</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: CONFIRMATION -->
+  <div class="modal-backdrop" id="confirmModal">
+    <div class="modal">
+      <div class="modal-header" id="confirmTitle">Confirmar</div>
+      <div class="modal-body">
+        <div id="confirmMessage" style="font-size:14px; line-height:1.45;"></div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn" onclick="closeModal('confirmModal')">Cancelar</button>
+        <button type="button" class="btn" id="confirmOkBtn">Aceptar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: GITHUB CLOUD SYNC -->
+  <div class="modal-backdrop" id="syncModal">
+    <div class="modal">
+      <div class="modal-header">Sincronización (iPhone ↔ Samsung)</div>
+      <div class="modal-body">
+        <div class="muted" style="font-size:12.5px; line-height:1.4;">
+          Pega tu <strong>Token de GitHub</strong> (con permiso <em>gist</em>) en ambos móviles. Tus datos se guardan en un archivo <strong>secreto y privado</strong> de tu cuenta de GitHub y se alinean solos al abrir o editar.
+        </div>
+
+        <div style="display:flex; align-items:center; justify-content:space-between; background:var(--surface); padding:10px 12px; border-radius:10px; border:1px solid var(--outline-variant);">
+          <div>
+            <div style="font-size:13.5px; font-weight:700;">Estado de sincronización</div>
+            <div class="muted" id="syncStatusText">Sin configurar</div>
+          </div>
+          <button type="button" class="btn btn-primary" id="btnSyncNow" style="padding:7px 12px; font-size:12.5px;">Sincronizar</button>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label">Token personal de GitHub (privado)</label>
+          <input type="password" id="ghTokenInput" class="input" placeholder="ghp_..." autocomplete="off" />
+          <span class="muted">En GitHub: Settings → Developer settings → Tokens (classic) → permiso "gist".</span>
+        </div>
+
+        <div style="display:flex; gap:8px;">
+          <button type="button" class="btn" id="btnForcePush" style="border:1px solid var(--outline-variant); flex:1; font-size:12px; padding:8px 6px;">
+            ☁️ Subir este móvil
+          </button>
+          <button type="button" class="btn" id="btnForcePull" style="border:1px solid var(--outline-variant); flex:1; font-size:12px; padding:8px 6px;">
+            ⬇️ Bajar de la nube
+          </button>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn" onclick="closeModal('syncModal')">Cerrar</button>
+        <button type="button" class="btn btn-primary" id="btnSaveSync">Guardar y sincronizar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: NOTIFICATIONS (ONESIGNAL) -->
+  <div class="modal-backdrop" id="notifModal">
+    <div class="modal">
+      <div class="modal-header">Notificaciones (iPhone / Web)</div>
+      <div class="modal-body">
+        <div class="muted" style="font-size:12.5px; line-height:1.4;">
+          Activa los avisos en este dispositivo y pega tu <strong>REST API Key</strong> de OneSignal (se guarda solo en tu móvil, nunca en internet).
+        </div>
+
+        <div style="display:flex; align-items:center; justify-content:space-between; background:var(--surface); padding:10px 12px; border-radius:10px; border:1px solid var(--outline-variant);">
+          <div>
+            <div style="font-size:13.5px; font-weight:700;">Estado en este móvil</div>
+            <div class="muted" id="notifStatusText">Comprobando...</div>
+          </div>
+          <button type="button" class="btn btn-primary" id="btnEnablePush" style="padding:7px 12px; font-size:12.5px;">Activar</button>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label">REST API Key de OneSignal (privada)</label>
+          <input type="password" id="osApiKeyInput" class="input" placeholder="Pega aquí tu REST API Key..." autocomplete="off" />
+          <span class="muted">En OneSignal: Settings → API keys and IDs → Add Key.</span>
+        </div>
+
+        <button type="button" class="btn" id="btnTestPush" style="border:1px solid var(--primary); width:100%;">
+          🔔 Enviar notificación de prueba ahora
+        </button>
+
+        <button type="button" class="btn" id="btnCleanPush" style="border:1px solid var(--outline-variant); width:100%; color:var(--on-surface);">
+          🧹 Limpiar duplicados y reprogramar avisos
+        </button>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn" onclick="closeModal('notifModal')">Cerrar</button>
+        <button type="button" class="btn btn-primary" id="btnSaveNotif">Guardar clave</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    // ==========================================
+    // CONSTANTS & LOCAL STORAGE
+    // ==========================================
+    const MS_PER_PIXEL = 30000;
+    const KEY_ACCOUNTS = 'pixelcontrol_accounts';
+    const KEY_ZONES = 'pixelcontrol_zones';
+    const KEY_ENEMIES = 'pixelcontrol_enemies';
+
+    let accounts = loadJSON(KEY_ACCOUNTS, []);
+    let zones = loadJSON(KEY_ZONES, []);
+    let enemies = loadJSON(KEY_ENEMIES, []);
+
+    let selectedTab = 0;
+    let zoneSearchQuery = '';
+    let enemySearchQuery = '';
+    let expandedEnemyIds = new Set();
+
+    let editingAccountId = null;
+    let editingZoneId = null;
+    let activeZoneMenuId = null;
+    let editingEnemyId = null;
+    let confirmCallback = null;
+
+    const numFmt = new Intl.NumberFormat('es-ES');
+
+    function loadJSON(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch {
+        return fallback;
+      }
+    }
+
+    const KEY_LOCAL_UPDATED = 'pixelcontrol_local_updated';
+    let localUpdated = Number(localStorage.getItem(KEY_LOCAL_UPDATED) || '0');
+
+    function saveAll(skipCloudPush = false) {
+      localStorage.setItem(KEY_ACCOUNTS, JSON.stringify(accounts));
+      localStorage.setItem(KEY_ZONES, JSON.stringify(zones));
+      localStorage.setItem(KEY_ENEMIES, JSON.stringify(enemies));
+      if (!skipCloudPush) {
+        localUpdated = Date.now();
+        localStorage.setItem(KEY_LOCAL_UPDATED, String(localUpdated));
+        if (typeof scheduleCloudPush === 'function') scheduleCloudPush();
+      }
+    }
+
+    function generateUUID() {
+      if (crypto && crypto.randomUUID) return crypto.randomUUID();
+      return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (c) => {
+        const r = Math.random() * 16 | 0;
+        const v = c === 'x' ? r : (r & 0x3 | 0x8);
+        return v.toString(16);
+      });
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    // ==========================================
+    // WPLACE ACCOUNT MATH (1:1 WITH KOTLIN)
+    // ==========================================
+    function getCurrentPixels(acc, now) {
+      if (acc.basePixels >= acc.maxPixels) return acc.maxPixels;
+      const elapsed = Math.max(0, now - acc.lastUpdatedTimestamp);
+      const earned = Math.floor(elapsed / MS_PER_PIXEL);
+      return Math.min(acc.maxPixels, acc.basePixels + earned);
+    }
+
+    function getCompletionTimestamp(acc) {
+      const needed = Math.max(0, acc.maxPixels - acc.basePixels);
+      return acc.lastUpdatedTimestamp + needed * MS_PER_PIXEL;
+    }
+
+    function isAccountFull(acc, now) {
+      return getCurrentPixels(acc, now) >= acc.maxPixels;
+    }
+
+    function getProgressRatio(acc, now) {
+      if (acc.maxPixels <= 0) return 1;
+      return Math.min(1, Math.max(0, getCurrentPixels(acc, now) / acc.maxPixels));
+    }
+
+    function getRemainingSecondsToNextPixel(acc, now) {
+      if (getCurrentPixels(acc, now) >= acc.maxPixels) return 0;
+      const elapsed = Math.max(0, now - acc.lastUpdatedTimestamp);
+      const msInto = elapsed % MS_PER_PIXEL;
+      const msRemaining = MS_PER_PIXEL - msInto;
+      return Math.floor((msRemaining + 999) / 1000);
+    }
+
+    function getTotalRemainingTimeFormatted(acc, now) {
+      if (getCurrentPixels(acc, now) >= acc.maxPixels) return 'Completo';
+      const remainingMs = Math.max(0, getCompletionTimestamp(acc) - now);
+      if (remainingMs <= 0) return 'Completo';
+      const totalSeconds = Math.floor((remainingMs + 999) / 1000);
+      const days = Math.floor(totalSeconds / 86400);
+      const hours = Math.floor((totalSeconds % 86400) / 3600);
+      const minutes = Math.floor((totalSeconds % 3600) / 60);
+      const seconds = totalSeconds % 60;
+      if (days > 0) return `${days} D ${hours} h ${minutes} m ${seconds} s`;
+      if (hours > 0) return `${hours} h ${minutes} m ${seconds} s`;
+      if (minutes > 0) return `${minutes} m ${seconds} s`;
+      return `${seconds} s`;
+    }
+
+    function getSortedAccounts(now) {
+      return [...accounts].sort((a, b) => {
+        const curA = getCurrentPixels(a, now);
+        const curB = getCurrentPixels(b, now);
+        const remA = a.maxPixels - curA;
+        const remB = b.maxPixels - curB;
+        if (remA !== remB) return remA - remB;
+        if (curA !== curB) return curB - curA;
+        return (a.name || '').localeCompare(b.name || '');
+      });
+    }
+
+    // ==========================================
+    // RENDERING
+    // ==========================================
+    function updateHeaderTotal(now) {
+      const total = accounts.reduce((sum, acc) => sum + getCurrentPixels(acc, now), 0);
+      document.getElementById('totalPixelsLabel').textContent = numFmt.format(total);
+    }
+
+    function render() {
+      const now = Date.now();
+      updateHeaderTotal(now);
+      const container = document.getElementById('mainContent');
+
+      if (selectedTab === 0) {
+        renderAccountsTab(container, now);
+      } else if (selectedTab === 1) {
+        renderZonesTab(container);
+      } else {
+        renderEnemiesTab(container);
+      }
+    }
+
+    function renderAccountsTab(container, now) {
+      const sorted = getSortedAccounts(now);
+      if (sorted.length === 0) {
+        container.innerHTML = `
+          <div class="empty-state">
+            <h3>No hay cuentas registradas</h3>
+            <p>Pulsa + para añadir tu primera cuenta de wplace o importa tu copia arriba.</p>
+          </div>`;
+        return;
+      }
+
+      container.innerHTML = `<div class="card-list">${sorted.map(acc => {
+        const cur = getCurrentPixels(acc, now);
+        const full = isAccountFull(acc, now);
+        const ratio = getProgressRatio(acc, now);
+        const pct = Math.floor(ratio * 100);
+        const secNext = getRemainingSecondsToNextPixel(acc, now);
+        const remTime = getTotalRemainingTimeFormatted(acc, now);
+
+        return `
+          <div class="card ${full ? 'is-full' : ''}" onclick="openEditAccount('${acc.id}')">
+            <div class="card-header">
+              <div class="card-title-group">
+                <span class="card-title">${escapeHtml(acc.name)}</span>
+                ${acc.platformInfo ? `<span class="badge">${escapeHtml(acc.platformInfo)}</span>` : ''}
+              </div>
+              <button class="icon-btn" style="color:var(--primary); width:30px; height:30px;"
+                onclick="event.stopPropagation(); confirmEmptyAccount('${acc.id}')" title="Vaciar">
+                <svg viewBox="0 0 24 24"><path d="M17.65 6.35A7.958 7.958 0 0012 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08A5.99 5.99 0 0112 18c-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/></svg>
+              </button>
+            </div>
+            <div class="card-sub-row">
+              <span class="pixels-count">${numFmt.format(cur)} / ${numFmt.format(acc.maxPixels)} píxeles</span>
+              <span class="muted">${pct}%</span>
+            </div>
+            <div class="progress-track">
+              <div class="progress-fill ${full ? 'full' : ''}" style="width:${pct}%"></div>
+            </div>
+            <div class="time-row">
+              <span class="muted">Restante: ${full ? 'Completo' : remTime}</span>
+              <span class="next-pixel">Próx: ${full ? '0s' : secNext + 's'}</span>
+            </div>
+          </div>`;
+      }).join('')}</div>`;
+    }
+
+    function renderZonesTab(container) {
+      const q = zoneSearchQuery.trim().toLowerCase();
+      const filtered = zones.filter(z => {
+        if (!q) return true;
+        if ((z.name || '').toLowerCase().includes(q)) return true;
+        const assigned = accounts.filter(a => (z.assignedAccountIds || []).includes(a.id));
+        return assigned.some(a =>
+          (a.name || '').toLowerCase().includes(q) ||
+          (a.id || '').toLowerCase().includes(q) ||
+          (a.platformInfo || '').toLowerCase().includes(q)
+        );
+      });
+
+      const listHtml = filtered.length === 0
+        ? `<div class="empty-state"><p>${q ? `No se encontraron zonas coincidentes con '${escapeHtml(zoneSearchQuery)}'.` : 'No hay zonas de pintado registradas. Pulsa + para crear una.'}</p></div>`
+        : `<div class="card-list">${filtered.map(z => {
+            const assigned = accounts.filter(a => (z.assignedAccountIds || []).includes(a.id));
+            return `
+              <div class="card" onclick="openZoneMenu('${z.id}')">
+                <div class="card-header">
+                  <div class="card-title-group">
+                    <svg style="width:18px;height:18px;fill:var(--primary);" viewBox="0 0 24 24"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg>
+                    <span class="card-title">${escapeHtml(z.name)}</span>
+                  </div>
+                </div>
+                <div class="muted" style="margin-top:6px;">Cuentas asignadas (${assigned.length}):</div>
+                ${assigned.length === 0
+                  ? `<div class="muted" style="margin-top:4px; opacity:0.8;">Ninguna cuenta asignada (toca la tarjeta para asignar)</div>`
+                  : `<div class="zone-accounts">${assigned.map(a => `
+                      <div class="zone-acc-item">
+                        <svg viewBox="0 0 24 24"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>
+                        <span>${escapeHtml(a.name)}</span>
+                      </div>`).join('')}</div>`
+                }
+              </div>`;
+          }).join('')}</div>`;
+
+      // Preserve search input focus if already rendered
+      let searchEl = document.getElementById('zoneSearchInput');
+      if (!searchEl) {
+        container.innerHTML = `
+          <div class="search-box">
+            <svg class="search-icon" viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27A6.471 6.471 0 0016 9.5 6.5 6.5 0 109.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
+            <input id="zoneSearchInput" type="text" placeholder="Buscar por zona, cuenta o ID..." value="${escapeHtml(zoneSearchQuery)}" />
+            <button class="search-clear" id="zoneSearchClear" style="display:${zoneSearchQuery ? 'flex' : 'none'}">✕</button>
+          </div>
+          <div id="zonesListWrap">${listHtml}</div>`;
+        document.getElementById('zoneSearchInput').addEventListener('input', (e) => {
+          zoneSearchQuery = e.target.value;
+          document.getElementById('zoneSearchClear').style.display = zoneSearchQuery ? 'flex' : 'none';
+          renderZonesTab(container);
+        });
+        document.getElementById('zoneSearchClear').addEventListener('click', () => {
+          zoneSearchQuery = '';
+          document.getElementById('zoneSearchInput').value = '';
+          document.getElementById('zoneSearchClear').style.display = 'none';
+          renderZonesTab(container);
+        });
+      } else {
+        document.getElementById('zonesListWrap').innerHTML = listHtml;
+      }
+    }
+
+    function renderEnemiesTab(container) {
+      const q = enemySearchQuery.trim().toLowerCase();
+      const filtered = enemies.filter(e => {
+        if (!q) return true;
+        return (e.username || '').toLowerCase().includes(q) ||
+          (e.zones || '').toLowerCase().includes(q) ||
+          (e.multiAccountInfo || '').toLowerCase().includes(q) ||
+          (e.notes || '').toLowerCase().includes(q);
+      });
+
+      const listHtml = filtered.length === 0
+        ? `<div class="empty-state"><p>${q ? `No se encontraron rivales coincidentes con '${escapeHtml(enemySearchQuery)}'.` : 'No hay rivales registrados. Pulsa + para registrar uno.'}</p></div>`
+        : `<div class="card-list">${filtered.map(e => {
+            const isExp = expandedEnemyIds.has(e.id);
+            return `
+              <div class="card" onclick="toggleEnemyExpand('${e.id}')">
+                <div class="card-header">
+                  <div class="card-title-group">
+                    <svg style="width:18px;height:18px;fill:var(--error);" viewBox="0 0 24 24"><path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4z"/></svg>
+                    <span class="card-title">${escapeHtml(e.username)}</span>
+                    <span class="muted">${isExp ? '▲' : '▼'}</span>
+                    ${e.isMultiAccount ? `<span class="badge badge-danger">MULTICUENTA</span>` : ''}
+                  </div>
+                  <div style="display:flex; gap:2px;" onclick="event.stopPropagation()">
+                    <button class="icon-btn" style="width:30px;height:30px;color:var(--on-surface-variant);" onclick="openEditEnemy('${e.id}')" title="Editar">
+                      <svg viewBox="0 0 24 24"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a.996.996 0 000-1.41l-2.34-2.34a.996.996 0 00-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/></svg>
+                    </button>
+                    <button class="icon-btn" style="width:30px;height:30px;color:var(--error);" onclick="confirmDeleteEnemy('${e.id}')" title="Eliminar">
+                      <svg viewBox="0 0 24 24"><path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/></svg>
+                    </button>
+                  </div>
+                </div>
+                ${e.zones ? `<div class="enemy-zones">📍 Zonas: ${escapeHtml(e.zones)}</div>` : ''}
+                ${isExp ? `
+                  <div class="enemy-expand" onclick="event.stopPropagation()">
+                    ${e.isMultiAccount && e.multiAccountInfo ? `
+                      <div class="multi-box">
+                        <strong>Info Multicuentas / IDs conocidas:</strong>
+                        <div>${escapeHtml(e.multiAccountInfo)}</div>
+                      </div>` : ''}
+                    <div class="field-label">Notas sobre este rival:</div>
+                    <textarea class="notes-area" placeholder="Escribe cualquier nota o estrategia sobre este rival..."
+                      oninput="updateEnemyNotes('${e.id}', this.value)">${escapeHtml(e.notes)}</textarea>
+                  </div>` : ''}
+              </div>`;
+          }).join('')}</div>`;
+
+      let searchEl = document.getElementById('enemySearchInput');
+      if (!searchEl) {
+        container.innerHTML = `
+          <div class="search-box">
+            <svg class="search-icon" viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27A6.471 6.471 0 0016 9.5 6.5 6.5 0 109.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
+            <input id="enemySearchInput" type="text" placeholder="Buscar rival, zona o notas..." value="${escapeHtml(enemySearchQuery)}" />
+            <button class="search-clear" id="enemySearchClear" style="display:${enemySearchQuery ? 'flex' : 'none'}">✕</button>
+          </div>
+          <div id="enemiesListWrap">${listHtml}</div>`;
+        document.getElementById('enemySearchInput').addEventListener('input', (e) => {
+          enemySearchQuery = e.target.value;
+          document.getElementById('enemySearchClear').style.display = enemySearchQuery ? 'flex' : 'none';
+          renderEnemiesTab(container);
+        });
+        document.getElementById('enemySearchClear').addEventListener('click', () => {
+          enemySearchQuery = '';
+          document.getElementById('enemySearchInput').value = '';
+          document.getElementById('enemySearchClear').style.display = 'none';
+          renderEnemiesTab(container);
+        });
+      } else {
+        document.getElementById('enemiesListWrap').innerHTML = listHtml;
+      }
+    }
+
+    // ==========================================
+    // MODALS & HELPERS
+    // ==========================================
+    function openModal(id) {
+      document.getElementById(id).classList.add('open');
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove('open');
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      clearTimeout(t._timer);
+      t._timer = setTimeout(() => t.classList.remove('show'), 2400);
+    }
+
+    function showConfirm(title, message, okLabel, isDanger, onOk) {
+      document.getElementById('confirmTitle').textContent = title;
+      document.getElementById('confirmMessage').textContent = message;
+      const btn = document.getElementById('confirmOkBtn');
+      btn.textContent = okLabel;
+      btn.className = isDanger ? 'btn btn-danger-text' : 'btn btn-primary';
+      confirmCallback = onOk;
+      openModal('confirmModal');
+    }
+
+    document.getElementById('confirmOkBtn').addEventListener('click', () => {
+      closeModal('confirmModal');
+      if (confirmCallback) confirmCallback();
+    });
+
+    function stepInput(id, delta, minVal) {
+      const el = document.getElementById(id);
+      const cur = parseInt(el.value, 10) || 0;
+      el.value = Math.max(minVal, cur + delta);
+    }
+
+    function setInputVal(id, val) {
+      document.getElementById(id).value = val;
+    }
+
+    // ==========================================
+    // ACCOUNTS CRUD
+    // ==========================================
+    function openAddAccount() {
+      editingAccountId = null;
+      document.getElementById('accModalTitle').textContent = 'Añadir nueva cuenta';
+      document.getElementById('accName').value = '';
+      document.getElementById('accMax').value = '1000';
+      document.getElementById('accCurrent').value = '0';
+      document.getElementById('accPlatform').value = '';
+      document.getElementById('accEmail').value = '';
+      document.getElementById('accError').classList.remove('show');
+      document.getElementById('btnDeleteAcc').style.display = 'none';
+      document.getElementById('btnSaveAcc').textContent = 'Añadir';
+      openModal('accountModal');
+    }
+
+    function openEditAccount(id) {
+      const acc = accounts.find(a => a.id === id);
+      if (!acc) return;
+      editingAccountId = id;
+      const now = Date.now();
+      document.getElementById('accModalTitle').textContent = 'Editar cuenta';
+      document.getElementById('accName').value = acc.name;
+      document.getElementById('accMax').value = acc.maxPixels;
+      document.getElementById('accCurrent').value = getCurrentPixels(acc, now);
+      document.getElementById('accPlatform').value = acc.platformInfo || '';
+      document.getElementById('accEmail').value = acc.email || '';
+      document.getElementById('accError').classList.remove('show');
+      document.getElementById('btnDeleteAcc').style.display = 'flex';
+      document.getElementById('btnSaveAcc').textContent = 'Guardar';
+      openModal('accountModal');
+    }
+
+    document.getElementById('btnSaveAcc').addEventListener('click', () => {
+      const name = document.getElementById('accName').value.trim() || 'Cuenta';
+      const maxPixels = parseInt(document.getElementById('accMax').value, 10);
+      const currentPixels = parseInt(document.getElementById('accCurrent').value, 10);
+      const platformInfo = document.getElementById('accPlatform').value.trim();
+      const email = document.getElementById('accEmail').value.trim();
+
+      if (isNaN(maxPixels) || maxPixels <= 0 || isNaN(currentPixels) || currentPixels < 0) {
+        document.getElementById('accError').classList.add('show');
+        return;
+      }
+
+      const now = Date.now();
+      const clampedCurrent = Math.min(maxPixels, Math.max(0, currentPixels));
+
+      if (editingAccountId) {
+        const idx = accounts.findIndex(a => a.id === editingAccountId);
+        if (idx !== -1) {
+          accounts[idx] = {
+            ...accounts[idx],
+            name,
+            maxPixels,
+            basePixels: clampedCurrent,
+            lastUpdatedTimestamp: now,
+            platformInfo,
+            email
+          };
+        }
+      } else {
+        accounts.push({
+          id: generateUUID(),
+          name,
+          maxPixels,
+          basePixels: clampedCurrent,
+          lastUpdatedTimestamp: now,
+          platformInfo,
+          email
+        });
+      }
+
+      const savedAcc = editingAccountId
+        ? accounts.find(a => a.id === editingAccountId)
+        : accounts[accounts.length - 1];
+      saveAll();
+      closeModal('accountModal');
+      render();
+      if (savedAcc) scheduleAccountNotification(savedAcc);
+    });
+
+    document.getElementById('btnDeleteAcc').addEventListener('click', () => {
+      const acc = accounts.find(a => a.id === editingAccountId);
+      if (!acc) return;
+      showConfirm(
+        'Eliminar cuenta',
+        `¿Estás seguro de que deseas borrar la cuenta '${acc.name}'?`,
+        'Eliminar',
+        true,
+        () => {
+          const deletedId = editingAccountId;
+          accounts = accounts.filter(a => a.id !== deletedId);
+          saveAll();
+          closeModal('accountModal');
+          render();
+          cancelAccountNotification(deletedId);
+        }
+      );
+    });
+
+    function confirmEmptyAccount(id) {
+      showConfirm(
+        'Vaciar cuenta',
+        '¿Estás segura de que quieres vaciar esta cuenta y dejarla a 0 píxeles?',
+        'Sí, vaciar',
+        false,
+        () => {
+          const idx = accounts.findIndex(a => a.id === id);
+          if (idx !== -1) {
+            accounts[idx] = {
+              ...accounts[idx],
+              basePixels: 0,
+              lastUpdatedTimestamp: Date.now()
+            };
+            saveAll();
+            render();
+            scheduleAccountNotification(accounts[idx]);
+          }
+        }
+      );
+    }
+
+    // ==========================================
+    // ZONES CRUD
+    // ==========================================
+    function openAddZone() {
+      editingZoneId = null;
+      document.getElementById('zoneModalTitle').textContent = 'Añadir nueva zona';
+      document.getElementById('zoneName').value = '';
+      document.getElementById('btnDeleteZone').style.display = 'none';
+      document.getElementById('btnSaveZone').textContent = 'Añadir';
+      openModal('zoneModal');
+    }
+
+    function openZoneMenu(zoneId) {
+      const zone = zones.find(z => z.id === zoneId);
+      if (!zone) return;
+      activeZoneMenuId = zoneId;
+      document.getElementById('zoneMenuTitle').textContent = zone.name;
+      renderZoneMenuAccounts();
+      openModal('zoneMenuModal');
+    }
+
+    function renderZoneMenuAccounts() {
+      const zone = zones.find(z => z.id === activeZoneMenuId);
+      if (!zone) return;
+      const list = document.getElementById('zoneMenuAccounts');
+      if (accounts.length === 0) {
+        list.innerHTML = `<div class="muted" style="padding:8px 0;">No hay cuentas registradas</div>`;
+        return;
+      }
+      list.innerHTML = accounts.map(acc => {
+        const assigned = (zone.assignedAccountIds || []).includes(acc.id);
+        return `
+          <button type="button" class="menu-item ${assigned ? 'assigned' : ''}" onclick="toggleAccountInZone('${zone.id}', '${acc.id}')">
+            <span>${escapeHtml(acc.name)}</span>
+            <span>${assigned ? '✓' : ''}</span>
+          </button>`;
+      }).join('');
+    }
+
+    function toggleAccountInZone(zoneId, accId) {
+      const idx = zones.findIndex(z => z.id === zoneId);
+      if (idx === -1) return;
+      const ids = new Set(zones[idx].assignedAccountIds || []);
+      if (ids.has(accId)) ids.delete(accId);
+      else ids.add(accId);
+      zones[idx].assignedAccountIds = Array.from(ids);
+      saveAll();
+      renderZoneMenuAccounts();
+      render();
+    }
+
+    document.getElementById('btnZoneMenuEdit').addEventListener('click', () => {
+      closeModal('zoneMenuModal');
+      const zone = zones.find(z => z.id === activeZoneMenuId);
+      if (!zone) return;
+      editingZoneId = zone.id;
+      document.getElementById('zoneModalTitle').textContent = 'Editar zona';
+      document.getElementById('zoneName').value = zone.name;
+      document.getElementById('btnDeleteZone').style.display = 'flex';
+      document.getElementById('btnSaveZone').textContent = 'Guardar';
+      openModal('zoneModal');
+    });
+
+    document.getElementById('btnSaveZone').addEventListener('click', () => {
+      const name = document.getElementById('zoneName').value.trim();
+      if (!name) return;
+      if (editingZoneId) {
+        const idx = zones.findIndex(z => z.id === editingZoneId);
+        if (idx !== -1) zones[idx].name = name;
+      } else {
+        zones.push({ id: generateUUID(), name, assignedAccountIds: [] });
+      }
+      saveAll();
+      closeModal('zoneModal');
+      render();
+    });
+
+    document.getElementById('btnDeleteZone').addEventListener('click', () => {
+      const zone = zones.find(z => z.id === editingZoneId);
+      if (!zone) return;
+      showConfirm(
+        'Eliminar zona',
+        `¿Estás seguro de que deseas borrar la zona '${zone.name}'?`,
+        'Eliminar',
+        true,
+        () => {
+          zones = zones.filter(z => z.id !== editingZoneId);
+          saveAll();
+          closeModal('zoneModal');
+          render();
+        }
+      );
+    });
+
+    // ==========================================
+    // ENEMIES CRUD
+    // ==========================================
+    document.getElementById('enemyIsMulti').addEventListener('change', (e) => {
+      document.getElementById('enemyMultiGroup').style.display = e.target.checked ? 'flex' : 'none';
+    });
+
+    function openAddEnemy() {
+      editingEnemyId = null;
+      document.getElementById('enemyModalTitle').textContent = 'Registrar nuevo rival';
+      document.getElementById('enemyUsername').value = '';
+      document.getElementById('enemyZones').value = '';
+      document.getElementById('enemyIsMulti').checked = false;
+      document.getElementById('enemyMultiGroup').style.display = 'none';
+      document.getElementById('enemyMultiInfo').value = '';
+      document.getElementById('enemyNotes').value = '';
+      document.getElementById('btnSaveEnemy').textContent = 'Añadir';
+      openModal('enemyModal');
+    }
+
+    function openEditEnemy(id) {
+      const e = enemies.find(x => x.id === id);
+      if (!e) return;
+      editingEnemyId = id;
+      document.getElementById('enemyModalTitle').textContent = 'Editar rival';
+      document.getElementById('enemyUsername').value = e.username;
+      document.getElementById('enemyZones').value = e.zones || '';
+      document.getElementById('enemyIsMulti').checked = !!e.isMultiAccount;
+      document.getElementById('enemyMultiGroup').style.display = e.isMultiAccount ? 'flex' : 'none';
+      document.getElementById('enemyMultiInfo').value = e.multiAccountInfo || '';
+      document.getElementById('enemyNotes').value = e.notes || '';
+      document.getElementById('btnSaveEnemy').textContent = 'Guardar';
+      openModal('enemyModal');
+    }
+
+    document.getElementById('btnSaveEnemy').addEventListener('click', () => {
+      const username = document.getElementById('enemyUsername').value.trim();
+      if (!username) return;
+      const zonesText = document.getElementById('enemyZones').value.trim();
+      const isMultiAccount = document.getElementById('enemyIsMulti').checked;
+      const multiAccountInfo = document.getElementById('enemyMultiInfo').value.trim();
+      const notes = document.getElementById('enemyNotes').value.trim();
+
+      if (editingEnemyId) {
+        const idx = enemies.findIndex(x => x.id === editingEnemyId);
+        if (idx !== -1) {
+          enemies[idx] = { ...enemies[idx], username, zones: zonesText, isMultiAccount, multiAccountInfo, notes };
+        }
+      } else {
+        enemies.push({
+          id: generateUUID(),
+          username,
+          zones: zonesText,
+          isMultiAccount,
+          multiAccountInfo,
+          notes
+        });
+      }
+      saveAll();
+      closeModal('enemyModal');
+      render();
+    });
+
+    function toggleEnemyExpand(id) {
+      if (expandedEnemyIds.has(id)) expandedEnemyIds.delete(id);
+      else expandedEnemyIds.add(id);
+      render();
+    }
+
+    function updateEnemyNotes(id, newNotes) {
+      const idx = enemies.findIndex(x => x.id === id);
+      if (idx !== -1) {
+        enemies[idx].notes = newNotes;
+        saveAll();
+      }
+    }
+
+    function confirmDeleteEnemy(id) {
+      const e = enemies.find(x => x.id === id);
+      if (!e) return;
+      showConfirm(
+        'Eliminar rival',
+        `¿Estás seguro de que deseas eliminar a '${e.username}'?`,
+        'Eliminar',
+        true,
+        () => {
+          enemies = enemies.filter(x => x.id !== id);
+          expandedEnemyIds.delete(id);
+          saveAll();
+          render();
+        }
+      );
+    }
+
+    // ==========================================
+    // BACKUP EXPORT / IMPORT (COMPATIBLE WITH ANDROID BackupManager)
+    // ==========================================
+    function buildBackupJson() {
+      return JSON.stringify({ accounts, zones, enemies }, null, 2);
+    }
+
+    document.getElementById('btnExport').addEventListener('click', () => {
+      document.getElementById('exportJsonText').value = buildBackupJson();
+      openModal('exportModal');
+    });
+
+    document.getElementById('btnCopyExport').addEventListener('click', async () => {
+      const txt = document.getElementById('exportJsonText').value;
+      try {
+        await navigator.clipboard.writeText(txt);
+        showToast('Copia copiada al portapapeles');
+      } catch {
+        const el = document.getElementById('exportJsonText');
+        el.select();
+        document.execCommand('copy');
+        showToast('Copia copiada');
+      }
+    });
+
+    document.getElementById('btnShareExport').addEventListener('click', async () => {
+      const txt = document.getElementById('exportJsonText').value;
+      if (navigator.share) {
+        try {
+          await navigator.share({ title: 'Copia PixelControl', text: txt });
+        } catch {}
+      } else {
+        document.getElementById('btnCopyExport').click();
+      }
+    });
+
+    document.getElementById('btnImport').addEventListener('click', () => {
+      document.getElementById('importJsonText').value = '';
+      document.getElementById('importError').classList.remove('show');
+      openModal('importModal');
+    });
+
+    document.getElementById('btnConfirmImport').addEventListener('click', () => {
+      const raw = document.getElementById('importJsonText').value.trim();
+      try {
+        const parsed = JSON.parse(raw);
+        if (!parsed || typeof parsed !== 'object') throw new Error('Invalid');
+        const hasAny = Array.isArray(parsed.accounts) || Array.isArray(parsed.zones) || Array.isArray(parsed.enemies);
+        if (!hasAny) throw new Error('Empty');
+
+        if (Array.isArray(parsed.accounts)) {
+          accounts = parsed.accounts.map(a => ({
+            id: a.id || generateUUID(),
+            name: a.name || 'Cuenta',
+            maxPixels: Number(a.maxPixels) || 100,
+            basePixels: Number(a.basePixels) || 0,
+            lastUpdatedTimestamp: Number(a.lastUpdatedTimestamp) || Date.now(),
+            platformInfo: a.platformInfo || '',
+            email: a.email || ''
+          }));
+        }
+        if (Array.isArray(parsed.zones)) {
+          zones = parsed.zones.map(z => ({
+            id: z.id || generateUUID(),
+            name: z.name || 'Zona',
+            assignedAccountIds: Array.isArray(z.assignedAccountIds) ? z.assignedAccountIds : []
+          }));
+        }
+        if (Array.isArray(parsed.enemies)) {
+          enemies = parsed.enemies.map(e => ({
+            id: e.id || generateUUID(),
+            username: e.username || 'Enemigo',
+            zones: e.zones || '',
+            isMultiAccount: !!e.isMultiAccount,
+            multiAccountInfo: e.multiAccountInfo || '',
+            notes: e.notes || ''
+          }));
+        }
+
+        saveAll();
+        closeModal('importModal');
+        render();
+        showToast('¡Datos importados con éxito!');
+        rescheduleAllAccounts(false);
+      } catch {
+        document.getElementById('importError').classList.add('show');
+      }
+    });
+
+    // ==========================================
+    // NAVIGATION & TICKER
+    // ==========================================
+    document.querySelectorAll('.nav-item').forEach(btn => {
+      btn.addEventListener('click', () => {
+        selectedTab = Number(btn.dataset.tab);
+        document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById('mainContent').innerHTML = '';
+        render();
+      });
+    });
+
+    document.getElementById('fabBtn').addEventListener('click', () => {
+      if (selectedTab === 0) openAddAccount();
+      else if (selectedTab === 1) openAddZone();
+      else openAddEnemy();
+    });
+
+    // Close modal on backdrop click
+    document.querySelectorAll('.modal-backdrop').forEach(bd => {
+      bd.addEventListener('click', (e) => {
+        if (e.target === bd) bd.classList.remove('open');
+      });
+    });
+
+    // Unregister legacy sw.js so OneSignalSDKWorker.js has exclusive control of /pixelcontrol/
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.getRegistrations().then((regs) => {
+        regs.forEach((reg) => {
+          if (reg.active && reg.active.scriptURL && reg.active.scriptURL.endsWith('/sw.js')) {
+            reg.unregister();
+          }
+        });
+      }).catch(() => {});
+    }
+
+    // Live 1-second ticker (only re-renders list when on Accounts tab, always updates header total)
+    render();
+    setInterval(() => {
+      const now = Date.now();
+      updateHeaderTotal(now);
+      if (selectedTab === 0) {
+        renderAccountsTab(document.getElementById('mainContent'), now);
+      }
+    }, 1000);
+
+    // ==========================================
+    // ONESIGNAL PUSH NOTIFICATIONS (ANTI-DUPLICATE)
+    // ==========================================
+    const ONESIGNAL_APP_ID = 'c5aabbc8-dfd6-4aaf-a7f3-454edcbb56f0';
+    const KEY_OS_API = 'pixelcontrol_os_api_key';
+    const KEY_NOTIF_MAP = 'pixelcontrol_notif_ids';
+    const KEY_NOTIF_CLEAN_V2 = 'pixelcontrol_notif_clean_v2';
+
+    let notifMap = loadJSON(KEY_NOTIF_MAP, {});
+    let oneSignalReady = false;
+    let oneSignalInitError = '';
+    let lastKnownSubId = null;
+
+    // Cola secuencial estricta para que nunca se solapen ni dupliquen avisos
+    let notifQueue = Promise.resolve();
+    let rescheduleDebounce = null;
+
+    function enqueueNotifTask(fn) {
+      notifQueue = notifQueue.then(fn, fn).catch((e) => console.warn('Notif queue error:', e));
+      return notifQueue;
+    }
+
+    function saveNotifMap() {
+      localStorage.setItem(KEY_NOTIF_MAP, JSON.stringify(notifMap));
+    }
+
+    function getStoredNotifEntry(accountId) {
+      const raw = notifMap[accountId];
+      if (!raw) return null;
+      if (typeof raw === 'string') {
+        return { id: raw, completionTs: 0, name: '', maxPixels: 0, subId: '' };
+      }
+      return raw;
+    }
+
+    function getAuthHeader(apiKey) {
+      const clean = (apiKey || '').trim();
+      if (!clean) return '';
+      return clean.startsWith('os_v2_') ? `Key ${clean}` : `Basic ${clean}`;
+    }
+
+    function getSubscriptionId() {
+      try {
+        return window.OneSignal?.User?.PushSubscription?.id || null;
+      } catch {
+        return null;
+      }
+    }
+
+    function getAccountTopic(accountId) {
+      return 'pc_' + String(accountId || '').replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 28);
+    }
+
+    window.OneSignalDeferred = window.OneSignalDeferred || [];
+    OneSignalDeferred.push(async function(OneSignal) {
+      try {
+        await OneSignal.init({
+          appId: ONESIGNAL_APP_ID,
+          serviceWorkerPath: 'pixelcontrol/OneSignalSDKWorker.js',
+          serviceWorkerParam: { scope: '/pixelcontrol/' }
+        });
+        oneSignalReady = true;
+
+        const initialSubId = getSubscriptionId();
+        if (initialSubId) {
+          lastKnownSubId = initialSubId;
+          runInitialCleanupIfNeeded();
+        }
+
+        if (OneSignal.User && OneSignal.User.PushSubscription) {
+          OneSignal.User.PushSubscription.addEventListener('change', () => {
+            updateNotifStatusUI();
+            const subId = getSubscriptionId();
+            if (subId && subId !== lastKnownSubId) {
+              lastKnownSubId = subId;
+              if (!localStorage.getItem(KEY_NOTIF_CLEAN_V2)) {
+                localStorage.setItem(KEY_NOTIF_CLEAN_V2, '1');
+                rescheduleAllAccounts(true);
+              } else {
+                rescheduleAllAccounts(false);
+              }
+            }
+          });
+        }
+        updateNotifStatusUI();
+      } catch (e) {
+        oneSignalInitError = e?.message || String(e);
+        console.warn('OneSignal init error:', e);
+        updateNotifStatusUI();
+      }
+    });
+
+    function runInitialCleanupIfNeeded() {
+      const apiKey = (localStorage.getItem(KEY_OS_API) || '').trim();
+      const subId = getSubscriptionId();
+      if (!apiKey || !subId) return;
+      if (!localStorage.getItem(KEY_NOTIF_CLEAN_V2)) {
+        localStorage.setItem(KEY_NOTIF_CLEAN_V2, '1');
+        rescheduleAllAccounts(true);
+      }
+    }
+
+    function updateNotifStatusUI() {
+      const statusEl = document.getElementById('notifStatusText');
+      const btnEl = document.getElementById('btnEnablePush');
+      if (!statusEl) return;
+
+      if (oneSignalInitError) {
+        statusEl.textContent = 'Error: ' + oneSignalInitError;
+        statusEl.style.color = 'var(--error)';
+        btnEl.textContent = 'Reintentar';
+        return;
+      }
+      const subId = getSubscriptionId();
+      const perm = window.OneSignal?.Notifications?.permission;
+      if (perm && subId) {
+        statusEl.textContent = 'Activadas y listas ✓';
+        statusEl.style.color = 'var(--green)';
+        btnEl.textContent = 'Activo';
+      } else if (perm) {
+        statusEl.textContent = 'Permiso dado (conectando...)';
+        statusEl.style.color = 'var(--on-surface-variant)';
+        btnEl.textContent = 'Reintentar';
+      } else {
+        statusEl.textContent = 'Desactivadas';
+        statusEl.style.color = 'var(--on-surface-variant)';
+        btnEl.textContent = 'Activar';
+      }
+    }
+
+    async function _cancelNotifById(notifId, apiKey) {
+      if (!apiKey || !notifId) return;
+      try {
+        await fetch(`https://api.onesignal.com/notifications/${notifId}?app_id=${ONESIGNAL_APP_ID}`, {
+          method: 'DELETE',
+          headers: { 'Authorization': getAuthHeader(apiKey) }
+        });
+      } catch (e) {
+        console.warn('Cancel notif error:', e);
+      }
+    }
+
+    async function _cancelAccountNotificationInternal(accountId) {
+      const apiKey = (localStorage.getItem(KEY_OS_API) || '').trim();
+      const entry = getStoredNotifEntry(accountId);
+      if (!entry) return;
+      delete notifMap[accountId];
+      saveNotifMap();
+      await _cancelNotifById(entry.id, apiKey);
+    }
+
+    async function _purgeOrphanedNotificationsInternal(cancelAllForDevice = false) {
+      const apiKey = (localStorage.getItem(KEY_OS_API) || '').trim();
+      const subId = getSubscriptionId();
+      if (!apiKey || !subId) return 0;
+
+      let canceledCount = 0;
+      try {
+        const res = await fetch(`https://api.onesignal.com/notifications?app_id=${ONESIGNAL_APP_ID}&limit=50`, {
+          method: 'GET',
+          headers: { 'Authorization': getAuthHeader(apiKey) }
+        });
+        if (!res.ok) return 0;
+        const data = await res.json();
+        const list = Array.isArray(data?.notifications) ? data.notifications : [];
+        const nowSec = Math.floor(Date.now() / 1000);
+
+        const validIds = new Set();
+        if (!cancelAllForDevice) {
+          for (const acc of accounts) {
+            const entry = getStoredNotifEntry(acc.id);
+            if (entry && entry.id && entry.subId === subId) {
+              validIds.add(entry.id);
+            }
+          }
+        }
+
+        for (const n of list) {
+          const isPending = !n.canceled && !n.completed_at && n.send_after && Number(n.send_after) > nowSec;
+          if (!isPending) continue;
+
+          const heading = (n.headings && (n.headings.es || n.headings.en)) || '';
+          const isFullAlert = heading.includes('Cuenta Llena') || !!(n.data && n.data.pixelControlAccountId);
+          if (!isFullAlert) continue;
+
+          if (n.data && n.data.subId && n.data.subId !== subId) continue;
+
+          if (cancelAllForDevice || !validIds.has(n.id)) {
+            await _cancelNotifById(n.id, apiKey);
+            canceledCount++;
+          }
+        }
+
+        if (cancelAllForDevice) {
+          notifMap = {};
+          saveNotifMap();
+        }
+      } catch (e) {
+        console.warn('Purge orphaned notifs error:', e);
+      }
+      return canceledCount;
+    }
+
+    async function _scheduleAccountNotificationInternal(acc, forceRebuild = false) {
+      const apiKey = (localStorage.getItem(KEY_OS_API) || '').trim();
+      const subId = getSubscriptionId();
+      if (!apiKey || !subId) return;
+
+      const now = Date.now();
+      const completionTs = getCompletionTimestamp(acc);
+      const existing = getStoredNotifEntry(acc.id);
+
+      if (isAccountFull(acc, now) || completionTs <= now + 5000) {
+        if (existing) await _cancelAccountNotificationInternal(acc.id);
+        return;
+      }
+
+      if (
+        !forceRebuild &&
+        existing &&
+        existing.id &&
+        existing.subId === subId &&
+        Math.abs((existing.completionTs || 0) - completionTs) < 2000 &&
+        existing.name === acc.name &&
+        existing.maxPixels === acc.maxPixels
+      ) {
+        return;
+      }
+
+      if (existing) {
+        await _cancelAccountNotificationInternal(acc.id);
+      }
+
+      const topic = getAccountTopic(acc.id);
+
+      try {
+        const res = await fetch('https://api.onesignal.com/notifications', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json; charset=utf-8',
+            'Authorization': getAuthHeader(apiKey)
+          },
+          body: JSON.stringify({
+            app_id: ONESIGNAL_APP_ID,
+            include_subscription_ids: [subId],
+            web_push_topic: topic,
+            collapse_id: topic,
+            headings: { en: '¡Cuenta Llena! 🎨', es: '¡Cuenta Llena! 🎨' },
+            contents: {
+              en: `La cuenta ${acc.name} está llena con sus ${acc.maxPixels} píxeles.`,
+              es: `La cuenta ${acc.name} está llena con sus ${acc.maxPixels} píxeles.`
+            },
+            data: {
+              pixelControlAccountId: acc.id,
+              completionTs,
+              subId
+            },
+            send_after: new Date(completionTs).toISOString()
+          })
+        });
+        const data = await res.json();
+        if (data && data.id) {
+          notifMap[acc.id] = {
+            id: data.id,
+            completionTs,
+            name: acc.name,
+            maxPixels: acc.maxPixels,
+            subId
+          };
+          saveNotifMap();
+        }
+      } catch (e) {
+        console.warn('Schedule notif error:', e);
+      }
+    }
+
+    function cancelAccountNotification(accountId) {
+      return enqueueNotifTask(() => _cancelAccountNotificationInternal(accountId));
+    }
+
+    function scheduleAccountNotification(acc) {
+      return enqueueNotifTask(() => _scheduleAccountNotificationInternal(acc, false));
+    }
+
+    function rescheduleAllAccounts(forceRebuild = false) {
+      clearTimeout(rescheduleDebounce);
+      rescheduleDebounce = setTimeout(() => {
+        enqueueNotifTask(async () => {
+          const activeIds = new Set(accounts.map(a => a.id));
+          for (const storedId of Object.keys(notifMap)) {
+            if (!activeIds.has(storedId)) {
+              await _cancelAccountNotificationInternal(storedId);
+            }
+          }
+          await _purgeOrphanedNotificationsInternal(forceRebuild);
+          for (const acc of accounts) {
+            await _scheduleAccountNotificationInternal(acc, forceRebuild);
+          }
+        });
+      }, 600);
+    }
+
+    document.getElementById('btnNotif').addEventListener('click', () => {
+      document.getElementById('osApiKeyInput').value = localStorage.getItem(KEY_OS_API) || '';
+      updateNotifStatusUI();
+      openModal('notifModal');
+    });
+
+    document.getElementById('btnEnablePush').addEventListener('click', async () => {
+      if (!window.OneSignal) {
+        showToast('Cargando OneSignal... espera 2s y reintenta');
+        return;
+      }
+      showToast('Conectando con OneSignal...');
+      try {
+        if (!window.OneSignal.Notifications.permission) {
+          await window.OneSignal.Notifications.requestPermission();
+        }
+        if (window.OneSignal.User?.PushSubscription?.optIn) {
+          await window.OneSignal.User.PushSubscription.optIn();
+        }
+        setTimeout(() => {
+          updateNotifStatusUI();
+          const subId = getSubscriptionId();
+          if (subId) {
+            lastKnownSubId = subId;
+            showToast('¡Notificaciones activadas!');
+            rescheduleAllAccounts(false);
+          } else {
+            showToast('Cierra la app del todo y ábrela de nuevo');
+          }
+        }, 1500);
+      } catch (e) {
+        showToast('Error: ' + (e?.message || 'Abre desde el icono de inicio'));
+      }
+    });
+
+    document.getElementById('btnSaveNotif').addEventListener('click', async () => {
+      const val = document.getElementById('osApiKeyInput').value.trim();
+      localStorage.setItem(KEY_OS_API, val);
+      closeModal('notifModal');
+      showToast('Clave guardada en este móvil');
+      if (val && getSubscriptionId()) {
+        localStorage.setItem(KEY_NOTIF_CLEAN_V2, '1');
+        rescheduleAllAccounts(true);
+      }
+    });
+
+    document.getElementById('btnCleanPush').addEventListener('click', async () => {
+      const apiKey = document.getElementById('osApiKeyInput').value.trim() || (localStorage.getItem(KEY_OS_API) || '').trim();
+      const subId = getSubscriptionId();
+      if (!subId) {
+        showToast('Primero pulsa "Activar" arriba');
+        return;
+      }
+      if (!apiKey) {
+        showToast('Pega primero tu REST API Key');
+        return;
+      }
+      localStorage.setItem(KEY_OS_API, apiKey);
+      localStorage.setItem(KEY_NOTIF_CLEAN_V2, '1');
+      showToast('Limpiando duplicados en OneSignal...');
+      await enqueueNotifTask(async () => {
+        const removed = await _purgeOrphanedNotificationsInternal(true);
+        for (const acc of accounts) {
+          await _scheduleAccountNotificationInternal(acc, true);
+        }
+        showToast(`¡Listo! Limpiados ${removed} avisos antiguos ✓`);
+      });
+    });
+
+    document.getElementById('btnTestPush').addEventListener('click', async () => {
+      const apiKey = document.getElementById('osApiKeyInput').value.trim() || (localStorage.getItem(KEY_OS_API) || '').trim();
+      const subId = getSubscriptionId();
+      if (!subId) {
+        showToast('Primero pulsa "Activar" arriba');
+        return;
+      }
+      if (!apiKey) {
+        showToast('Pega primero tu REST API Key');
+        return;
+      }
+      localStorage.setItem(KEY_OS_API, apiKey);
+      try {
+        const res = await fetch('https://api.onesignal.com/notifications', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json; charset=utf-8',
+            'Authorization': getAuthHeader(apiKey)
+          },
+          body: JSON.stringify({
+            app_id: ONESIGNAL_APP_ID,
+            include_subscription_ids: [subId],
+            web_push_topic: 'pc_test_push',
+            collapse_id: 'pc_test_push',
+            headings: { en: 'PixelControl listo 🎨', es: 'PixelControl listo 🎨' },
+            contents: { en: 'Las notificaciones en tu iPhone funcionan perfectamente.', es: 'Las notificaciones en tu iPhone funcionan perfectamente.' }
+          })
+        });
+        const data = await res.json();
+        if (data && data.id) {
+          showToast('¡Aviso de prueba enviado!');
+        } else {
+          showToast('Error: revisa tu REST API Key');
+        }
+      } catch {
+        showToast('Error de conexión con OneSignal');
+      }
+    });
+
+    // ==========================================
+    // GITHUB SECRET GIST CLOUD SYNC
+    // ==========================================
+    const KEY_GH_TOKEN = 'pixelcontrol_gh_token';
+    const KEY_GH_GIST_ID = 'pixelcontrol_gh_gist_id';
+    const GIST_FILENAME = 'pixelcontrol_sync.json';
+
+    let syncTimer = null;
+    let isSyncing = false;
+    let lastSyncMsg = '';
+
+    function getGhToken() {
+      return (localStorage.getItem(KEY_GH_TOKEN) || '').trim();
+    }
+
+    function updateSyncStatusUI(msg, isErr = false) {
+      if (msg) lastSyncMsg = msg;
+      const el = document.getElementById('syncStatusText');
+      if (!el) return;
+      const token = getGhToken();
+      if (!token) {
+        el.textContent = 'Sin configurar';
+        el.style.color = 'var(--on-surface-variant)';
+        return;
+      }
+      el.textContent = lastSyncMsg || 'Conectado ✓';
+      el.style.color = isErr ? 'var(--error)' : 'var(--green)';
+    }
+
+    function hasLocalData() {
+      return accounts.length > 0 || zones.length > 0 || enemies.length > 0;
+    }
+
+    async function findOrCreateGistId(token) {
+      let gistId = localStorage.getItem(KEY_GH_GIST_ID);
+      if (gistId) return gistId;
+
+      const res = await fetch('https://api.github.com/gists?per_page=100', {
+        headers: {
+          'Authorization': `token ${token}`,
+          'Accept': 'application/vnd.github+json'
+        },
+        cache: 'no-store'
+      });
+      if (!res.ok) throw new Error('Token inválido o sin permiso gist');
+      const list = await res.json();
+      const found = list.find(g => g.files && g.files[GIST_FILENAME]);
+      if (found) {
+        localStorage.setItem(KEY_GH_GIST_ID, found.id);
+        return found.id;
+      }
+      return null;
+    }
+
+    async function pushToGitHub(silent = true) {
+      const token = getGhToken();
+      if (!token || isSyncing) return false;
+      isSyncing = true;
+      updateSyncStatusUI('Subiendo cambios...', false);
+      try {
+        let gistId = await findOrCreateGistId(token);
+        const now = localUpdated || Date.now();
+        localUpdated = now;
+        localStorage.setItem(KEY_LOCAL_UPDATED, String(localUpdated));
+
+        const payload = JSON.stringify({
+          updatedAt: now,
+          accounts,
+          zones,
+          enemies
+        });
+
+        const url = gistId
+          ? `https://api.github.com/gists/${gistId}`
+          : 'https://api.github.com/gists';
+        const method = gistId ? 'PATCH' : 'POST';
+        const body = gistId
+          ? { files: { [GIST_FILENAME]: { content: payload } } }
+          : {
+              description: 'PixelControl Private Sync Data',
+              public: false,
+              files: { [GIST_FILENAME]: { content: payload } }
+            };
+
+        const res = await fetch(url, {
+          method,
+          headers: {
+            'Authorization': `token ${token}`,
+            'Accept': 'application/vnd.github+json',
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify(body)
+        });
+        if (!res.ok) throw new Error('Error al guardar en GitHub');
+        const data = await res.json();
+        if (data && data.id) {
+          localStorage.setItem(KEY_GH_GIST_ID, data.id);
+        }
+        const hora = new Date().toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' });
+        updateSyncStatusUI(`Sincronizado (${hora}) ✓`, false);
+        if (!silent) showToast('Datos subidos a GitHub ✓');
+        return true;
+      } catch (e) {
+        updateSyncStatusUI(e.message || 'Error de conexión', true);
+        if (!silent) showToast(e.message || 'Error al sincronizar');
+        return false;
+      } finally {
+        isSyncing = false;
+      }
+    }
+
+    async function syncWithGitHub(silent = true, forcePull = false) {
+      const token = getGhToken();
+      if (!token || isSyncing) return;
+      isSyncing = true;
+      updateSyncStatusUI('Comprobando nube...', false);
+      try {
+        const gistId = await findOrCreateGistId(token);
+        if (!gistId) {
+          isSyncing = false;
+          if (hasLocalData()) {
+            await pushToGitHub(silent);
+          } else {
+            updateSyncStatusUI('Conectado (sin datos aún)', false);
+            if (!silent) showToast('Conectado. Aún no hay datos en la nube.');
+          }
+          return;
+        }
+
+        const res = await fetch(`https://api.github.com/gists/${gistId}`, {
+          headers: {
+            'Authorization': `token ${token}`,
+            'Accept': 'application/vnd.github+json'
+          },
+          cache: 'no-store'
+        });
+        if (!res.ok) throw new Error('Error al leer de GitHub');
+        const gist = await res.json();
+        const fileObj = gist.files && gist.files[GIST_FILENAME];
+        if (!fileObj || !fileObj.content) {
+          isSyncing = false;
+          if (hasLocalData()) await pushToGitHub(silent);
+          return;
+        }
+
+        const remote = JSON.parse(fileObj.content);
+        const remoteUpdated = Number(remote.updatedAt || 0);
+        const remoteHasData = (remote.accounts?.length || 0) > 0 || (remote.zones?.length || 0) > 0 || (remote.enemies?.length || 0) > 0;
+
+        if (forcePull || (remoteHasData && !hasLocalData()) || remoteUpdated > localUpdated) {
+          if (Array.isArray(remote.accounts)) accounts = remote.accounts;
+          if (Array.isArray(remote.zones)) zones = remote.zones;
+          if (Array.isArray(remote.enemies)) enemies = remote.enemies;
+          localUpdated = remoteUpdated || Date.now();
+          localStorage.setItem(KEY_LOCAL_UPDATED, String(localUpdated));
+          saveAll(true);
+          render();
+          if (typeof rescheduleAllAccounts === 'function' && getSubscriptionId()) {
+            rescheduleAllAccounts(false);
+          }
+          const hora = new Date().toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' });
+          updateSyncStatusUI(`Actualizado (${hora}) ✓`, false);
+          if (!silent) showToast('¡Datos sincronizados desde la nube!');
+        } else if (localUpdated > remoteUpdated && hasLocalData()) {
+          isSyncing = false;
+          await pushToGitHub(silent);
+          return;
+        } else {
+          const hora = new Date().toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' });
+          updateSyncStatusUI(`Al día (${hora}) ✓`, false);
+          if (!silent) showToast('Tus datos ya están al día ✓');
+        }
+      } catch (e) {
+        updateSyncStatusUI(e.message || 'Error de sincronización', true);
+        if (!silent) showToast(e.message || 'Error al sincronizar');
+      } finally {
+        isSyncing = false;
+      }
+    }
+
+    function scheduleCloudPush() {
+      if (!getGhToken()) return;
+      clearTimeout(syncTimer);
+      syncTimer = setTimeout(() => {
+        pushToGitHub(true);
+      }, 900);
+    }
+
+    document.getElementById('btnSync').addEventListener('click', () => {
+      document.getElementById('ghTokenInput').value = getGhToken();
+      updateSyncStatusUI();
+      openModal('syncModal');
+    });
+
+    document.getElementById('btnSaveSync').addEventListener('click', async () => {
+      const val = document.getElementById('ghTokenInput').value.trim();
+      const oldVal = getGhToken();
+      localStorage.setItem(KEY_GH_TOKEN, val);
+      if (val !== oldVal) localStorage.removeItem(KEY_GH_GIST_ID);
+      if (!val) {
+        updateSyncStatusUI('Sin configurar', false);
+        showToast('Sincronización desactivada');
+        return;
+      }
+      await syncWithGitHub(false, false);
+    });
+
+    document.getElementById('btnSyncNow').addEventListener('click', async () => {
+      const val = document.getElementById('ghTokenInput').value.trim();
+      if (val) localStorage.setItem(KEY_GH_TOKEN, val);
+      await syncWithGitHub(false, false);
+    });
+
+    document.getElementById('btnForcePush').addEventListener('click', async () => {
+      const val = document.getElementById('ghTokenInput').value.trim();
+      if (val) localStorage.setItem(KEY_GH_TOKEN, val);
+      localUpdated = Date.now();
+      localStorage.setItem(KEY_LOCAL_UPDATED, String(localUpdated));
+      await pushToGitHub(false);
+    });
+
+    document.getElementById('btnForcePull').addEventListener('click', async () => {
+      const val = document.getElementById('ghTokenInput').value.trim();
+      if (val) localStorage.setItem(KEY_GH_TOKEN, val);
+      await syncWithGitHub(false, true);
+    });
+
+    // Auto-sync on startup and whenever returning to the app
+    if (getGhToken()) {
+      syncWithGitHub(true, false);
+    }
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible' && getGhToken()) {
+        syncWithGitHub(true, false);
+      }
+    });
+  </script>
+</body>
+</html>
